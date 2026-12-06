@@ -30,6 +30,47 @@ To try gestures without a camera, open Profile, set **Gesture style** to *Finger
 
 ### 1. Database
 
+Pick one of the three options below.
+
+#### Free hosted PostgreSQL (Neon)
+
+Nothing to install, no local password, and teammates can share the same data. It needs an internet connection while the API runs.
+
+1. Sign up at https://neon.tech (the free plan is enough) and create a project. Name it `flameflick` and choose the region closest to you.
+2. On the project dashboard, click **Connect**. Leave the database as `neondb`, show the password, and copy the connection string. It starts with `postgresql://`. The pooled or direct version both work; the script switches to the direct address that migrations need.
+3. From the FlameFlick folder, run:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File platform\scripts\setup_cloud_db.ps1
+   ```
+
+   Paste the connection string when asked (it isn't shown on screen) and press Enter.
+
+The script:
+
+- adds `sslmode=require` and a 30-second connect timeout, because a free database sleeps when idle;
+- drops `channel_binding`, which Prisma doesn't understand;
+- writes `platform/backend/.env` (with a random `JWT_SECRET` the first time) and `platform/frontend/.env.local`;
+- checks the connection, and puts your previous `.env` back if it fails;
+- creates the tables, and loads the sample vendors and demo accounts **only if the database has no users yet**.
+
+Add `-Reseed` to wipe and reload the sample data. On a shared database this wipes it for everyone, so agree on it first.
+
+**Cannot reach the database (`P1001`).** Some home routers, phone hotspots and internet providers refuse to look up database addresses such as `ep-....neon.tech`, while public DNS finds them; the script says so when it detects this. Switch the PC to public DNS in an Administrator PowerShell (use your adapter's name from `Get-NetAdapter`, for example `Wi-Fi`):
+
+```powershell
+Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ServerAddresses 1.1.1.1,8.8.8.8
+Clear-DnsClientCache
+```
+
+To go back to the network's own DNS: `Set-DnsClientServerAddress -InterfaceAlias "Wi-Fi" -ResetServerAddresses`. A school or office network that blocks port 5432 needs a different network.
+
+Other providers work the same way. For Supabase, use the **Session pooler** string; the script changes the transaction pooler's port 6543 to 5432.
+
+**Sharing with a teammate:** send them the connection string privately (not in the repository, a chat group or an issue) and have them run the same script. Each person keeps their own `JWT_SECRET`, so a sign-in on one PC doesn't carry over to another; accounts and orders are shared. Anyone who has the connection string can read and change all the data. If it leaks, reset the password in Neon (**Roles → Reset password**) and run the script again.
+
+Then start everything with `powershell -ExecutionPolicy Bypass -File platform\scripts\start_local.ps1` (add `-NoCamera` to skip the gesture server).
+
 #### Windows: use the PostgreSQL you already have
 
 If PostgreSQL is installed on your PC (for example version 17 as a Windows service), one script does steps 1 and 2 for you. From the FlameFlick folder:
@@ -55,6 +96,14 @@ powershell -ExecutionPolicy Bypass -File platform\scripts\start_local.ps1
 ```
 
 Add `-NoCamera` to skip the gesture server. Open http://localhost:3000 after about 20 seconds. Close a window to stop that part.
+
+**Forgotten postgres password.** If the script says it could not sign in, the password is wrong. Try the one you use for pgAdmin first. To set a new one (needs an Administrator PowerShell):
+
+1. Open `C:\Program Files\PostgreSQL\17\data\pg_hba.conf` in Notepad as Administrator.
+2. On the lines for `127.0.0.1/32` and `::1/128`, change the last word (`scram-sha-256`) to `trust`, and save.
+3. Restart the service: `Restart-Service postgresql-x64-17`.
+4. Set a new password: `& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -h localhost -U postgres -c "ALTER USER postgres PASSWORD 'your-new-password';"`
+5. Change those two lines back to `scram-sha-256`, save, and restart the service again. Leaving `trust` in place lets anyone on the PC into every database.
 
 To remove FlameFlick's database later, run in `psql` as `postgres`: `DROP DATABASE flameflick; DROP TABLESPACE flameflick_ts; DROP ROLE flameflick;`, then delete the tablespace folder.
 

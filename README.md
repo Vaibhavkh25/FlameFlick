@@ -404,7 +404,7 @@ FlameFlick/
     │       └── utils/        ← pricing, commission, order-status (+ specs)
     ├── mobile/               ← Flutter companion app (prototype)
     ├── infra/                ← Dockerfile.backend, Dockerfile.frontend, docker-compose.yml
-    └── scripts/              ← setup_local_db.ps1, start_local.ps1 (Windows), run_local.sh, sync_catalog.sh
+    └── scripts/              ← setup_cloud_db.ps1, setup_local_db.ps1, start_local.ps1 (Windows), run_local.sh, sync_catalog.sh
 ```
 
 ## 16. Prerequisites
@@ -470,7 +470,15 @@ Frontend variables are all `NEXT_PUBLIC_*`, which means they are **built into th
 
 ## 19. Database setup
 
-**Windows with PostgreSQL already installed (easiest):** run this once from the FlameFlick folder. It asks for your `postgres` password, creates a separate `flameflick` role and database (stored on another drive through a tablespace, default `D:\FlameFlickData\postgres`), writes `platform/backend/.env` and `platform/frontend/.env.local`, creates the tables and loads the sample data:
+**Free hosted PostgreSQL (nothing to install, can be shared by a team):** create a free database at a provider such as [Neon](https://neon.tech), copy its connection string, and run this from the FlameFlick folder. It asks for the connection string (hidden while pasted), adjusts it for Prisma, writes `platform/backend/.env`, checks the connection, creates the tables and loads the sample data if the database is empty:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File platform\scripts\setup_cloud_db.ps1
+```
+
+See [docs/setup-guide.md](docs/setup-guide.md#free-hosted-postgresql-neon) for the step-by-step version.
+
+**Windows with PostgreSQL already installed:** run this once from the FlameFlick folder. It asks for your `postgres` password, creates a separate `flameflick` role and database (stored on another drive through a tablespace, default `D:\FlameFlickData\postgres`), writes `platform/backend/.env` and `platform/frontend/.env.local`, creates the tables and loads the sample data:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File platform\scripts\setup_local_db.ps1

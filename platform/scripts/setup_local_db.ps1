@@ -59,8 +59,14 @@ if (-not $hadPassword) {
 
 try {
     Write-Step "Connecting to PostgreSQL on localhost:$Port as '$SuperUser'"
-    $version = Invoke-Sql 'SHOW server_version'
-    Write-Host "Connected (PostgreSQL $version)."
+    $version = & $psql -h localhost -p $Port -U $SuperUser -d postgres -tA -c 'SHOW server_version'
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "`nCould not sign in to PostgreSQL as '$SuperUser'. Nothing was changed." -ForegroundColor Yellow
+        Write-Host 'Check the password (it is the one used for pgAdmin, too) and run the script again.'
+        Write-Host 'If it is forgotten, see "Forgotten postgres password" in docs/setup-guide.md.'
+        exit 1
+    }
+    Write-Host "Connected (PostgreSQL $(($version | Out-String).Trim()))."
 
     Write-Step "Creating the 'flameflick' login role"
     $rolePassword = New-Secret 24

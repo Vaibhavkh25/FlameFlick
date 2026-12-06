@@ -22,7 +22,7 @@ Before changing anything, read these files in order:
 | `cv-backend` | Gesture server on the kiosk PC | Python 3.10–3.13, OpenCV, MediaPipe HandLandmarker, websockets (port 8765), MJPEG/health HTTP (port 8766) |
 | `platform/mobile` | Flutter companion app | Prototype only; screens use sample data |
 | `platform/infra` | Dockerfiles and `docker-compose.yml` (database on host port 5433) | Docker |
-| `platform/scripts` | `setup_local_db.ps1`, `start_local.ps1` (Windows), `run_local.sh`, `sync_catalog.sh` | PowerShell, bash |
+| `platform/scripts` | `setup_cloud_db.ps1`, `setup_local_db.ps1`, `start_local.ps1` (Windows), `run_local.sh`, `sync_catalog.sh` | PowerShell, bash |
 | `.github/workflows/ci.yml` | Type checks, tests, build, migrations and seed, Docker builds | GitHub Actions |
 
 ## What is done and verified
@@ -57,8 +57,9 @@ Before changing anything, read these files in order:
 
 Do not claim any of these work until you have checked them:
 
-- The project has **never been deployed** and is **not in a git repository** yet. CI has never run on GitHub.
+- The project has **never been deployed**. It is on GitHub (`Vaibhavkh25/FlameFlick`, branch `main`) and CI has passed there, so item 1 below is done; the repository is public, not private.
 - `setup_local_db.ps1` has not been run against the owner's own PostgreSQL 17 (it needs their `postgres` password).
+- `setup_cloud_db.ps1` has been run successfully against the owner's Neon database (migrations applied, sample data loaded). It has not been tried with Supabase.
 - Razorpay was never tested with real test-mode keys.
 - The Flutter app has never been built.
 - Gestures were tested with one webcam, one person, in daylight only.
@@ -67,7 +68,9 @@ Do not claim any of these work until you have checked them:
 
 1. Install Node.js 20+, Python 3.10–3.13 and PostgreSQL 14+ (or Docker).
 2. Database and API:
-   - **Windows:** `powershell -ExecutionPolicy Bypass -File platform\scripts\setup_local_db.ps1`, then `platform\scripts\start_local.ps1`.
+   - **Shared hosted database (Neon):** ask the project owner for the connection string, then run `powershell -ExecutionPolicy Bypass -File platform\scripts\setup_cloud_db.ps1` and paste it. Don't use `-Reseed` on the shared database without agreeing it first.
+   - **Windows, own PostgreSQL:** `powershell -ExecutionPolicy Bypass -File platform\scripts\setup_local_db.ps1`.
+   - Then start everything with `platform\scripts\start_local.ps1`.
    - **Other systems:** follow `docs/setup-guide.md` section B.
 3. Gesture server:
    - `cd cv-backend`
