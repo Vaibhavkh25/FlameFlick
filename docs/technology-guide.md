@@ -200,7 +200,7 @@ Folder: `platform/frontend/`.
   - Each file in `pages/` is a screen: `index.tsx` is `/`, `register.tsx` is `/register`, `vendor/[id].tsx` is `/vendor/<any id>`.
   - `_app.tsx` wraps every page with the shared providers and the gesture layer.
   - `npm run build` produces static, pre-rendered pages that any static host or `next start` can serve.
-- **`next/font`:** downloads the two typefaces at build time and serves them from the app itself (no request to Google at runtime).
+- **`next/font/local`:** loads the two typefaces from `platform/frontend/fonts/` (bundled .woff2 files, SIL Open Font License). The build and the running kiosk never contact Google Fonts, so building works offline, in CI sandboxes and on restricted networks.
   - **Bricolage Grotesque** for headings.
   - **Figtree** for body text.
 
