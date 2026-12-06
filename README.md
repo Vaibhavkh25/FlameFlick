@@ -594,7 +594,7 @@ Notes for production:
 - GitHub Actions (`.github/workflows/ci.yml`) runs type checks, tests and builds. Render and Vercel redeploy on every push to `main`.
 - Sign-in, sign-up and password changes are rate limited (`@nestjs/throttler`): 10 attempts per account and 60 per address every 5 minutes for sign-in, 5 per email and 30 per address every 10 minutes for sign-up, 5 password changes per account every 15 minutes. The counters live in memory, so several API instances need a shared store such as Redis.
 
-This repository includes deployment configuration only; it has not been deployed anywhere by this project.
+**Live deployment (pilot):** kiosk at https://flame-flick.vercel.app, API at https://flameflick-api.onrender.com/api/health (Render free plan: the first request after 15 idle minutes takes about a minute). Checked after deployment: health and database, CORS, customer sign-up, ordering and wallet payment, cancel and refund, the demo password being refused, and the sign-in rate limit. Gestures from a kiosk PC against the hosted site have not been tried yet.
 
 ## 26. Known limitations
 

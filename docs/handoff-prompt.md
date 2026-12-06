@@ -57,7 +57,7 @@ Before changing anything, read these files in order:
 
 Do not claim any of these work until you have checked them:
 
-- The project has **never been deployed**. It is on GitHub (`Vaibhavkh25/FlameFlick`, branch `main`) and CI has passed there, so item 1 below is done; the repository is public, not private.
+- **Deployed as a pilot:** kiosk https://flame-flick.vercel.app (Vercel, auto-deploys from `main`), API https://flameflick-api.onrender.com (Render free plan, redeployed by the last CI job once `RENDER_DEPLOY_HOOK_URL` is set), database on the Neon `live` branch. The seeded accounts there use a private password held by the owner. Gestures against the hosted site are untested. It is on GitHub (`Vaibhavkh25/FlameFlick`, branch `main`) and CI has passed there, so item 1 below is done; the repository is public, not private.
 - `setup_local_db.ps1` has not been run against the owner's own PostgreSQL 17 (it needs their `postgres` password).
 - `setup_cloud_db.ps1` has been run successfully against the owner's Neon database (migrations applied, sample data loaded). It has not been tried with Supabase.
 - Razorpay was never tested with real test-mode keys.
@@ -110,7 +110,7 @@ Do one item at a time. For each: make the change, add tests, run all checks, upd
    - Test in other lighting conditions and with other webcams.
    - Document the tuning options (`--pointer-region`, `--click-frames`, `--hysteresis`).
 10. **Flutter app.** Wire the screens to the API (`lib/services/api_service.dart` already matches the endpoints), build it, and test sign-in, ordering and order status.
-11. **Deployment.** Prepared but not done: follow `docs/deployment.md` (Neon `live` branch, Render from `render.yaml`, Vercel).
+11. **Deployment.** Done as a pilot (see above and `docs/deployment.md`). Remaining: test gestures on a kiosk PC against the hosted site, and consider a paid Render instance so the API doesn't sleep.
     - Render generates `JWT_SECRET`; set `CORS_ORIGINS` to the Vercel address.
     - `setup_production_db.ps1` gives the seeded accounts a new random password; never seed production with the default.
     - Run through the go-live checklist in `docs/setup-guide.md`.
