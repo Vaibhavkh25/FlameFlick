@@ -13,7 +13,7 @@ The project has four parts:
 
 The sample data (six vendors such as *Campus Café* and *Fresh Bowl*, placed in a *Main Lobby*, *Food Court* or *Library Wing*) is fictional. Replace it with your own venue's vendors before going live.
 
-New to the code? Start with [docs/technology-guide.md](docs/technology-guide.md), which explains every technology used, what it does here and how a request flows through the system. Setup steps are in [docs/setup-guide.md](docs/setup-guide.md) and design decisions in [docs/architecture.md](docs/architecture.md).
+Presenting the project? [docs/flameflick-explained.md](docs/flameflick-explained.md) covers every technology's contribution, the workflows and why real money isn't integrated yet. New to the code? Start with [docs/technology-guide.md](docs/technology-guide.md), which explains every technology used, what it does here and how a request flows through the system. Setup steps are in [docs/setup-guide.md](docs/setup-guide.md) and design decisions in [docs/architecture.md](docs/architecture.md).
 
 ---
 
@@ -372,6 +372,7 @@ FlameFlick/
 ├── docs/
 │   ├── architecture.md
 │   ├── setup-guide.md
+│   ├── flameflick-explained.md ← presentation guide: stack, workflows, why no real money yet
 │   ├── technology-guide.md   ← every technology, its role and how it fits in
 │   └── handoff-prompt.md     ← brief for whoever continues the project
 ├── cv-backend/               ← gesture server (Python)
