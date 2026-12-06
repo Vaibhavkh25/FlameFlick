@@ -1,0 +1,24 @@
+# FlameFlick API — production image (NestJS + Prisma)
+# Build context: platform/backend   (see infra/docker-compose.yml)
+FROM node:20-alpine AS build
+WORKDIR /app
+RUN apk add --no-cache openssl
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npx prisma generate && npx nest build
+
+FROM node:20-alpine
+WORKDIR /app
+RUN apk add --no-cache openssl
+ENV NODE_ENV=production
+# Dev dependencies are kept so `npx prisma db seed` (ts-node) can run inside the container
+# for demos. For a slimmer image, run the seed from CI instead and add `npm prune --omit=dev`.
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/prisma ./prisma
+COPY package.json ./
+USER node
+EXPOSE 3001
+# Apply pending migrations, then start the API.
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main"]

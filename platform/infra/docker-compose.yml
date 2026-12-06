@@ -1,0 +1,63 @@
+# FlameFlick — local stack: PostgreSQL + API + kiosk.
+# The gesture (CV) server runs on the kiosk machine itself, not in Docker, because it needs the camera.
+#
+#   cd platform/infra
+#   docker compose up -d --build
+#   docker compose exec backend npx prisma db seed      # optional sample data
+#
+# Kiosk: http://localhost:3000   API: http://localhost:3001/api/health
+# The credentials below are for local development only. Change them for any shared deployment.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: flameflick-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: flameflick
+      POSTGRES_PASSWORD: flameflick_dev
+      POSTGRES_DB: flameflick
+    ports:
+      - '5433:5432' # host 5433, so it doesn't clash with a PostgreSQL already installed on 5432
+    volumes:
+      - flameflick_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U flameflick -d flameflick']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../infra/Dockerfile.backend
+    container_name: flameflick-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://flameflick:flameflick_dev@postgres:5432/flameflick?schema=public
+      JWT_SECRET: ${JWT_SECRET:-local-docker-only-secret-change-me-0123456789}
+      CORS_ORIGINS: http://localhost:3000
+      NODE_ENV: development
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+    ports:
+      - '3001:3001'
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../infra/Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3001
+    container_name: flameflick-kiosk
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '3000:3000'
+
+volumes:
+  flameflick_pgdata:

@@ -1,0 +1,89 @@
+{
+  "_note": "Fictional sample data for FlameFlick. Canonical copy; platform/frontend/data/catalog.json must stay identical (run scripts/sync_catalog.sh).",
+  "categories": [
+    { "id": "all", "emoji": "🍽️", "label": "All" },
+    { "id": "burgers", "emoji": "🍔", "label": "Burgers" },
+    { "id": "wraps", "emoji": "🌯", "label": "Wraps" },
+    { "id": "rice", "emoji": "🍛", "label": "Rice & Biryani" },
+    { "id": "noodles", "emoji": "🍜", "label": "Noodles & Pasta" },
+    { "id": "south-indian", "emoji": "🥘", "label": "South Indian" },
+    { "id": "bowls", "emoji": "🥗", "label": "Bowls & Salads" },
+    { "id": "snacks", "emoji": "🍟", "label": "Snacks" },
+    { "id": "beverages", "emoji": "☕", "label": "Beverages" },
+    { "id": "desserts", "emoji": "🍰", "label": "Desserts" }
+  ],
+  "vendors": [
+    {
+      "id": "campus-cafe", "name": "Campus Café", "outletCode": "CAFE-001", "location": "Main Lobby",
+      "image": "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&h=500&fit=crop",
+      "rating": 4.4, "ratingCount": "1.1K", "cuisine": ["Coffee", "Sandwiches", "Bakes"],
+      "avgPrice": 90, "prepTime": "5–10 min", "isOpen": true, "offer": "Free cookie with any large coffee", "commissionPercent": 10
+    },
+    {
+      "id": "food-corner", "name": "Food Corner", "outletCode": "FOOD-002", "location": "Food Court",
+      "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&h=500&fit=crop",
+      "rating": 4.2, "ratingCount": "900", "cuisine": ["Burgers", "Wraps", "Fries"],
+      "avgPrice": 120, "prepTime": "10–15 min", "isOpen": true, "offer": "20% off combos before noon", "commissionPercent": 10
+    },
+    {
+      "id": "quick-bites", "name": "Quick Bites", "outletCode": "QUIK-003", "location": "Library Wing",
+      "image": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&h=500&fit=crop",
+      "rating": 4.0, "ratingCount": "650", "cuisine": ["Snacks", "Tea", "Rolls"],
+      "avgPrice": 50, "prepTime": "5 min", "isOpen": true, "offer": null, "commissionPercent": 12
+    },
+    {
+      "id": "daily-kitchen", "name": "The Daily Kitchen", "outletCode": "KTCH-004", "location": "Dining Hall",
+      "image": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=800&h=500&fit=crop",
+      "rating": 4.5, "ratingCount": "1.4K", "cuisine": ["Biryani", "Rice bowls", "South Indian"],
+      "avgPrice": 100, "prepTime": "10–20 min", "isOpen": true, "offer": "₹30 off rice bowls on weekdays", "commissionPercent": 8
+    },
+    {
+      "id": "fresh-bowl", "name": "Fresh Bowl", "outletCode": "BOWL-005", "location": "Sports Complex",
+      "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&h=500&fit=crop",
+      "rating": 4.3, "ratingCount": "480", "cuisine": ["Salads", "Protein bowls", "Smoothies"],
+      "avgPrice": 140, "prepTime": "10 min", "isOpen": true, "offer": null, "commissionPercent": 10
+    },
+    {
+      "id": "sip-and-scoop", "name": "Sip & Scoop", "outletCode": "SIPS-006", "location": "Residence Hall",
+      "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=800&h=500&fit=crop",
+      "rating": 3.9, "ratingCount": "320", "cuisine": ["Shakes", "Juices", "Ice cream"],
+      "avgPrice": 60, "prepTime": "5 min", "isOpen": true, "offer": "Buy 2 shakes, get 1 scoop free", "commissionPercent": 15
+    }
+  ],
+  "menuItems": [
+    { "id": "cc-01", "vendorId": "campus-cafe", "name": "Cappuccino", "description": "Double-shot espresso with velvety steamed milk foam.", "image": "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600&h=450&fit=crop", "price": 70, "isVeg": true, "calories": 120, "proteinG": 6, "carbsG": 10, "fatG": 6, "category": "beverages", "isAvailable": true, "isBestseller": true },
+    { "id": "cc-02", "vendorId": "campus-cafe", "name": "Iced Coffee", "description": "Cold-brewed coffee shaken over ice with a splash of milk.", "image": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&h=450&fit=crop", "price": 80, "isVeg": true, "calories": 160, "proteinG": 4, "carbsG": 24, "fatG": 5, "category": "beverages", "isAvailable": true, "isBestseller": false },
+    { "id": "cc-03", "vendorId": "campus-cafe", "name": "Grilled Veg Sandwich", "description": "Toasted multigrain with peppers, corn, cheese and herb spread.", "image": "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&h=450&fit=crop", "price": 90, "isVeg": true, "calories": 320, "proteinG": 14, "carbsG": 38, "fatG": 14, "category": "snacks", "isAvailable": true, "isBestseller": true },
+    { "id": "cc-04", "vendorId": "campus-cafe", "name": "Fudge Brownie", "description": "Dense chocolate brownie, warmed to order.", "image": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&h=450&fit=crop", "price": 60, "isVeg": true, "calories": 310, "proteinG": 4, "carbsG": 42, "fatG": 18, "category": "desserts", "isAvailable": true, "isBestseller": false },
+    { "id": "cc-05", "vendorId": "campus-cafe", "name": "Masala Chai", "description": "Black tea simmered with ginger, cardamom and milk.", "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&h=450&fit=crop", "price": 25, "isVeg": true, "calories": 90, "proteinG": 3, "carbsG": 14, "fatG": 3, "category": "beverages", "isAvailable": true, "isBestseller": false },
+
+    { "id": "fc-01", "vendorId": "food-corner", "name": "Crispy Chicken Burger", "description": "Buttermilk-fried chicken, lettuce, pickles and smoky mayo.", "image": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=450&fit=crop", "price": 140, "isVeg": false, "calories": 520, "proteinG": 28, "carbsG": 45, "fatG": 24, "category": "burgers", "isAvailable": true, "isBestseller": true },
+    { "id": "fc-02", "vendorId": "food-corner", "name": "Crunchy Veg Burger", "description": "Spiced potato-pea patty with onion, tomato and mint mayo.", "image": "https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=600&h=450&fit=crop", "price": 100, "isVeg": true, "calories": 430, "proteinG": 10, "carbsG": 52, "fatG": 18, "category": "burgers", "isAvailable": true, "isBestseller": false },
+    { "id": "fc-03", "vendorId": "food-corner", "name": "Chicken Shawarma Wrap", "description": "Garlic-marinated chicken, pickles and toum in warm flatbread.", "image": "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=600&h=450&fit=crop", "price": 120, "isVeg": false, "calories": 450, "proteinG": 28, "carbsG": 40, "fatG": 20, "category": "wraps", "isAvailable": true, "isBestseller": true },
+    { "id": "fc-04", "vendorId": "food-corner", "name": "Paneer Tikka Wrap", "description": "Charred paneer, peppers and mint chutney in a soft tortilla.", "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&h=450&fit=crop", "price": 110, "isVeg": true, "calories": 390, "proteinG": 18, "carbsG": 42, "fatG": 16, "category": "wraps", "isAvailable": true, "isBestseller": false },
+    { "id": "fc-05", "vendorId": "food-corner", "name": "Peri-Peri Fries", "description": "Golden fries tossed in tangy peri-peri seasoning.", "image": "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600&h=450&fit=crop", "price": 70, "isVeg": true, "calories": 320, "proteinG": 4, "carbsG": 44, "fatG": 16, "category": "snacks", "isAvailable": true, "isBestseller": false },
+
+    { "id": "qb-01", "vendorId": "quick-bites", "name": "Veg Samosa (2 pc)", "description": "Crisp pastry stuffed with spiced potato and peas.", "image": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=450&fit=crop", "price": 30, "isVeg": true, "calories": 260, "proteinG": 6, "carbsG": 32, "fatG": 14, "category": "snacks", "isAvailable": true, "isBestseller": true },
+    { "id": "qb-02", "vendorId": "quick-bites", "name": "Spiced Potato Bun", "description": "Fried spiced potato dumpling in a soft bun with chutneys.", "image": "https://images.unsplash.com/photo-1606491956689-2ea866880049?w=600&h=450&fit=crop", "price": 35, "isVeg": true, "calories": 300, "proteinG": 8, "carbsG": 42, "fatG": 14, "category": "snacks", "isAvailable": true, "isBestseller": false },
+    { "id": "qb-03", "vendorId": "quick-bites", "name": "Chicken Kathi Roll", "description": "Spiced chicken and onions rolled in a flaky paratha.", "image": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&h=450&fit=crop", "price": 90, "isVeg": false, "calories": 400, "proteinG": 24, "carbsG": 40, "fatG": 18, "category": "wraps", "isAvailable": true, "isBestseller": true },
+    { "id": "qb-04", "vendorId": "quick-bites", "name": "Ginger Lemon Tea", "description": "Brisk black tea with fresh ginger and lemon.", "image": "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&h=450&fit=crop", "price": 20, "isVeg": true, "calories": 40, "proteinG": 0, "carbsG": 10, "fatG": 0, "category": "beverages", "isAvailable": true, "isBestseller": false },
+    { "id": "qb-05", "vendorId": "quick-bites", "name": "Instant Noodle Cup", "description": "Hot masala noodles, ready between classes.", "image": "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=600&h=450&fit=crop", "price": 45, "isVeg": true, "calories": 290, "proteinG": 6, "carbsG": 40, "fatG": 12, "category": "noodles", "isAvailable": true, "isBestseller": false },
+
+    { "id": "dk-01", "vendorId": "daily-kitchen", "name": "Chicken Dum Biryani", "description": "Slow-cooked basmati layered with spiced chicken and fried onions.", "image": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&h=450&fit=crop", "price": 150, "isVeg": false, "calories": 650, "proteinG": 32, "carbsG": 72, "fatG": 22, "category": "rice", "isAvailable": true, "isBestseller": true },
+    { "id": "dk-02", "vendorId": "daily-kitchen", "name": "Veg Biryani", "description": "Fragrant basmati with seasonal vegetables and whole spices.", "image": "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=600&h=450&fit=crop", "price": 110, "isVeg": true, "calories": 520, "proteinG": 14, "carbsG": 68, "fatG": 18, "category": "rice", "isAvailable": true, "isBestseller": false },
+    { "id": "dk-03", "vendorId": "daily-kitchen", "name": "Masala Dosa", "description": "Crisp rice crêpe with potato masala, coconut chutney and sambar.", "image": "https://images.unsplash.com/photo-1630383249896-424e482df921?w=600&h=450&fit=crop", "price": 70, "isVeg": true, "calories": 350, "proteinG": 10, "carbsG": 52, "fatG": 12, "category": "south-indian", "isAvailable": true, "isBestseller": true },
+    { "id": "dk-04", "vendorId": "daily-kitchen", "name": "Egg Fried Rice", "description": "Wok-tossed rice with egg, spring onion and soy.", "image": "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=450&fit=crop", "price": 95, "isVeg": false, "calories": 480, "proteinG": 18, "carbsG": 62, "fatG": 18, "category": "rice", "isAvailable": true, "isBestseller": false },
+    { "id": "dk-05", "vendorId": "daily-kitchen", "name": "Hakka Noodles", "description": "Stir-fried noodles with crunchy vegetables and chilli-garlic.", "image": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&h=450&fit=crop", "price": 90, "isVeg": true, "calories": 420, "proteinG": 12, "carbsG": 58, "fatG": 16, "category": "noodles", "isAvailable": true, "isBestseller": false },
+
+    { "id": "fb-01", "vendorId": "fresh-bowl", "name": "Grilled Chicken Power Bowl", "description": "Herb chicken, brown rice, roasted veg and yoghurt dressing.", "image": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&h=450&fit=crop", "price": 180, "isVeg": false, "calories": 540, "proteinG": 42, "carbsG": 48, "fatG": 16, "category": "bowls", "isAvailable": true, "isBestseller": true },
+    { "id": "fb-02", "vendorId": "fresh-bowl", "name": "Garden Crunch Salad", "description": "Greens, chickpeas, cucumber, seeds and lemon vinaigrette.", "image": "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=450&fit=crop", "price": 140, "isVeg": true, "calories": 310, "proteinG": 12, "carbsG": 30, "fatG": 14, "category": "bowls", "isAvailable": true, "isBestseller": false },
+    { "id": "fb-03", "vendorId": "fresh-bowl", "name": "Arrabbiata Penne", "description": "Penne in a spicy tomato-basil sauce with olive oil.", "image": "https://images.unsplash.com/photo-1563379926898-05f4575a45d8?w=600&h=450&fit=crop", "price": 130, "isVeg": true, "calories": 440, "proteinG": 14, "carbsG": 58, "fatG": 18, "category": "noodles", "isAvailable": true, "isBestseller": false },
+    { "id": "fb-04", "vendorId": "fresh-bowl", "name": "Berry Protein Smoothie", "description": "Mixed berries, banana, oats and whey blended with milk.", "image": "https://images.unsplash.com/photo-1534353473418-4cfa6c56fd38?w=600&h=450&fit=crop", "price": 120, "isVeg": true, "calories": 280, "proteinG": 24, "carbsG": 36, "fatG": 5, "category": "beverages", "isAvailable": true, "isBestseller": true },
+
+    { "id": "ss-01", "vendorId": "sip-and-scoop", "name": "Cookies & Cream Shake", "description": "Thick vanilla shake blended with chocolate cookie crumble.", "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&h=450&fit=crop", "price": 90, "isVeg": true, "calories": 420, "proteinG": 9, "carbsG": 60, "fatG": 16, "category": "beverages", "isAvailable": true, "isBestseller": true },
+    { "id": "ss-02", "vendorId": "sip-and-scoop", "name": "Fresh Orange Juice", "description": "Pressed to order, no added sugar.", "image": "https://images.unsplash.com/photo-1534353473418-4cfa6c56fd38?w=600&h=450&fit=crop", "price": 60, "isVeg": true, "calories": 110, "proteinG": 2, "carbsG": 26, "fatG": 0, "category": "beverages", "isAvailable": true, "isBestseller": false },
+    { "id": "ss-03", "vendorId": "sip-and-scoop", "name": "Vanilla Bean Scoop", "description": "Two scoops of creamy vanilla bean ice cream.", "image": "https://images.unsplash.com/photo-1488900128323-21503983a07e?w=600&h=450&fit=crop", "price": 50, "isVeg": true, "calories": 240, "proteinG": 4, "carbsG": 28, "fatG": 12, "category": "desserts", "isAvailable": true, "isBestseller": false },
+    { "id": "ss-04", "vendorId": "sip-and-scoop", "name": "Fresh Lime Soda", "description": "Sweet-and-salty lime soda over crushed ice.", "image": "https://images.unsplash.com/photo-1534353473418-4cfa6c56fd38?w=600&h=450&fit=crop", "price": 40, "isVeg": true, "calories": 80, "proteinG": 0, "carbsG": 20, "fatG": 0, "category": "beverages", "isAvailable": true, "isBestseller": false },
+    { "id": "ss-05", "vendorId": "sip-and-scoop", "name": "Salted Potato Chips", "description": "Kettle-cooked chips with sea salt.", "image": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=600&h=450&fit=crop", "price": 30, "isVeg": true, "calories": 160, "proteinG": 2, "carbsG": 15, "fatG": 10, "category": "snacks", "isAvailable": true, "isBestseller": false }
+  ]
+}

@@ -1,0 +1,228 @@
+// FlameFlick — Prisma schema (PostgreSQL)
+// Create/apply migrations:  npx prisma migrate dev
+// Seed sample data:         npx prisma db seed
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ──
+
+enum UserRole {
+  CUSTOMER
+  VENDOR
+  ADMIN
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  DEMO_WALLET // simulated FlameFlick Wallet credits — no real money moves
+  RAZORPAY // Razorpay checkout (test or live keys, configured server-side)
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  PREPARING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum VendorStatus {
+  PENDING // self-registered, waiting for an admin to approve
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum WalletTxType {
+  TOP_UP
+  PAYMENT
+  REFUND
+  BONUS
+}
+
+// ── Models ──
+
+model User {
+  id           String   @id @default(uuid())
+  fullName     String   @map("full_name")
+  email        String   @unique
+  phone        String?
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(CUSTOMER)
+  /// Demo credits balance (simulated; 1 credit displays as 1 unit of the configured currency)
+  walletBalance Decimal @default(0) @map("wallet_balance") @db.Decimal(10, 2)
+  /// For VENDOR staff: the outlet they manage
+  vendorId     String?  @map("vendor_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  vendor       Vendor?             @relation(fields: [vendorId], references: [id])
+  orders       Order[]
+  foodLog      FoodLog[]
+  walletTx     WalletTransaction[]
+
+  @@map("users")
+}
+
+model Vendor {
+  id                String       @id @default(uuid())
+  name              String
+  outletCode        String       @unique @map("outlet_code")
+  location          String?
+  imageUrl          String?      @map("image_url")
+  cuisine           String[]     @default([])
+  rating            Decimal      @default(0) @db.Decimal(2, 1)
+  ratingCount       String?      @map("rating_count")
+  avgPrice          Int          @default(0) @map("avg_price")
+  prepTime          String?      @map("prep_time")
+  offer             String?
+  isOpen            Boolean      @default(true) @map("is_open")
+  commissionPercent Decimal      @default(10) @map("commission_percent") @db.Decimal(5, 2)
+  status            VendorStatus @default(ACTIVE)
+  createdAt         DateTime     @default(now()) @map("created_at")
+
+  menuItems   MenuItem[]
+  orderItems  OrderItem[]
+  settlements Settlement[]
+  staff       User[]
+
+  @@map("vendors")
+}
+
+model MenuItem {
+  id           String  @id @default(uuid())
+  vendorId     String  @map("vendor_id")
+  name         String
+  description  String?
+  imageUrl     String? @map("image_url")
+  category     String  @default("snacks")
+  price        Decimal @db.Decimal(10, 2)
+  isVeg        Boolean @default(true) @map("is_veg")
+  isBestseller Boolean @default(false) @map("is_bestseller")
+  calories     Int     @default(0)
+  proteinG     Decimal @default(0) @map("protein_g") @db.Decimal(6, 2)
+  carbsG       Decimal @default(0) @map("carbs_g") @db.Decimal(6, 2)
+  fatG         Decimal @default(0) @map("fat_g") @db.Decimal(6, 2)
+  isAvailable  Boolean @default(true) @map("is_available")
+
+  vendor     Vendor      @relation(fields: [vendorId], references: [id])
+  orderItems OrderItem[]
+  foodLog    FoodLog[]
+
+  @@index([vendorId])
+  @@map("menu_items")
+}
+
+model Order {
+  id             String         @id @default(uuid())
+  userId         String         @map("user_id")
+  subtotal       Decimal        @db.Decimal(10, 2)
+  discount       Decimal        @default(0) @db.Decimal(10, 2)
+  platformFee    Decimal        @default(0) @map("platform_fee") @db.Decimal(10, 2)
+  tax            Decimal        @default(0) @db.Decimal(10, 2)
+  totalAmount    Decimal        @map("total_amount") @db.Decimal(10, 2)
+  promoCode      String?        @map("promo_code")
+  paymentStatus  PaymentStatus  @default(PENDING) @map("payment_status")
+  paymentMethod  PaymentMethod? @map("payment_method")
+  paymentRef     String?        @map("payment_ref")
+  orderStatus    OrderStatus    @default(PLACED) @map("order_status")
+  pickupCode     String         @map("pickup_code")
+  metadata       Json?          @db.JsonB
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+
+  @@index([createdAt])
+  @@index([userId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String  @id @default(uuid())
+  orderId    String  @map("order_id")
+  menuItemId String  @map("menu_item_id")
+  vendorId   String  @map("vendor_id")
+  quantity   Int
+  itemPrice  Decimal @map("item_price") @db.Decimal(10, 2)
+
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+  vendor   Vendor   @relation(fields: [vendorId], references: [id])
+
+  @@index([orderId])
+  @@index([vendorId])
+  @@map("order_items")
+}
+
+model WalletTransaction {
+  id        String       @id @default(uuid())
+  userId    String       @map("user_id")
+  type      WalletTxType
+  amount    Decimal      @db.Decimal(10, 2) // positive = credit, negative = debit
+  balance   Decimal      @db.Decimal(10, 2) // balance after this transaction
+  orderId   String?      @map("order_id")
+  note      String?
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("wallet_transactions")
+}
+
+model Settlement {
+  id           String       @id @default(uuid())
+  vendorId     String       @map("vendor_id")
+  periodStart  DateTime     @map("period_start") @db.Date
+  periodEnd    DateTime     @map("period_end") @db.Date
+  totalSales   Decimal      @map("total_sales") @db.Decimal(10, 2)
+  commission   Decimal      @db.Decimal(10, 2)
+  payoutAmount Decimal      @map("payout_amount") @db.Decimal(10, 2)
+  payoutStatus PayoutStatus @default(PENDING) @map("payout_status")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  vendor Vendor @relation(fields: [vendorId], references: [id])
+
+  @@unique([vendorId, periodStart, periodEnd])
+  @@map("settlements")
+}
+
+model FoodLog {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  menuItemId String   @map("menu_item_id")
+  quantity   Int      @default(1)
+  calories   Int      @default(0)
+  proteinG   Decimal  @default(0) @map("protein_g") @db.Decimal(6, 2)
+  carbsG     Decimal  @default(0) @map("carbs_g") @db.Decimal(6, 2)
+  fatG       Decimal  @default(0) @map("fat_g") @db.Decimal(6, 2)
+  loggedAt   DateTime @default(now()) @map("logged_at")
+
+  user     User     @relation(fields: [userId], references: [id])
+  menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+
+  @@index([userId, loggedAt])
+  @@map("food_log")
+}
