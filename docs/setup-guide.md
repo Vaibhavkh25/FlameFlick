@@ -233,6 +233,9 @@ For production, manage vendors and menu items through the API (`POST /api/menu`,
 
 ### Checklist before going live
 
+For free hosting on Neon, Render and Vercel, follow [deployment.md](deployment.md); it covers most of these points.
+
+
 - [ ] Strong `JWT_SECRET` (32+ random characters) and `NODE_ENV=production` on the API.
 - [ ] `CORS_ORIGINS` lists only your kiosk and staff URLs.
 - [ ] Seeded demo accounts removed or their passwords changed.

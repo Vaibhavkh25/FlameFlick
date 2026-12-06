@@ -22,7 +22,7 @@ Before changing anything, read these files in order:
 | `cv-backend` | Gesture server on the kiosk PC | Python 3.10–3.13, OpenCV, MediaPipe HandLandmarker, websockets (port 8765), MJPEG/health HTTP (port 8766) |
 | `platform/mobile` | Flutter companion app | Prototype only; screens use sample data |
 | `platform/infra` | Dockerfiles and `docker-compose.yml` (database on host port 5433) | Docker |
-| `platform/scripts` | `setup_cloud_db.ps1`, `setup_local_db.ps1`, `start_local.ps1` (Windows), `run_local.sh`, `sync_catalog.sh` | PowerShell, bash |
+| `platform/scripts` | `setup_cloud_db.ps1`, `setup_production_db.ps1`, `setup_local_db.ps1`, `start_local.ps1` (Windows), `run_local.sh`, `sync_catalog.sh` | PowerShell, bash |
 | `.github/workflows/ci.yml` | Type checks, tests, build, migrations and seed, Docker builds | GitHub Actions |
 
 ## What is done and verified
@@ -47,7 +47,7 @@ Before changing anything, read these files in order:
   - finger-count mode as an option;
   - tested live on one laptop webcam.
 - **Tests that pass:**
-  - API: 32 Jest tests and `tsc`;
+  - API: 37 Jest tests and `tsc`;
   - kiosk: 26 Jest tests, `tsc`, `next lint`, `next build` (15 pages);
   - gesture engine: 26 Python unittests.
 - **End-to-end check:** the sign-up, approval and visibility flow was checked against a real PostgreSQL and API (23 checks), and in the browser.
@@ -96,7 +96,7 @@ Do one item at a time. For each: make the change, add tests, run all checks, upd
    - Confirm `.gitignore` excludes `node_modules`, `.next`, `dist`, `.venv`, `.env`, `.env.local` and `cv-backend/models/*.task`.
    - Push to a private GitHub repository and confirm the CI workflow passes there.
 2. **Idle sign-out on the shared kiosk.** After about 90 seconds without touch or gesture activity, show a "Still there?" dialog. Sign out and clear the cart if there is no answer. The dialog must be usable with the hand cursor.
-3. **Rate limiting on auth routes.** Use `@nestjs/throttler` on `/auth/login`, `/auth/register`, `/auth/register/vendor` and `/users/me/password`. None exists today.
+3. **Rate limiting on auth routes.** Done: `@nestjs/throttler` on `/auth/login`, `/auth/register`, `/auth/register/vendor` and `/users/me/password` (`src/common/rate-limit.ts`). Move the counters to Redis if the API ever runs as several instances.
 4. **Password reset and email verification.** Add a token table, expiry and an email provider abstraction, with a console logger in development. Vendor approval should also require a verified email.
 5. **Razorpay webhook** (`payment.captured`, `payment.failed`) with signature verification. Use it to reconcile orders that the browser didn't confirm. Then test end to end with Razorpay **test** keys.
 6. **Image upload** for menu items and outlet covers. Images are URL-only today. Add size and type checks; storage can be local disk in development and S3-compatible in production.
@@ -110,10 +110,9 @@ Do one item at a time. For each: make the change, add tests, run all checks, upd
    - Test in other lighting conditions and with other webcams.
    - Document the tuning options (`--pointer-region`, `--click-frames`, `--hysteresis`).
 10. **Flutter app.** Wire the screens to the API (`lib/services/api_service.dart` already matches the endpoints), build it, and test sign-in, ordering and order status.
-11. **Deployment.**
-    - Pick hosts: for example Vercel or static hosting for the kiosk, a container host for the API, and managed PostgreSQL.
-    - Set a strong `JWT_SECRET`, `NODE_ENV=production` and `CORS_ORIGINS`.
-    - Remove or re-password the seeded demo accounts.
+11. **Deployment.** Prepared but not done: follow `docs/deployment.md` (Neon production branch, Render from `render.yaml`, Vercel).
+    - Render generates `JWT_SECRET`; set `CORS_ORIGINS` to the Vercel address.
+    - `setup_production_db.ps1` gives the seeded accounts a new random password; never seed production with the default.
     - Run through the go-live checklist in `docs/setup-guide.md`.
     - Report the deployment only after you have opened the live URLs and checked `/api/health`.
 

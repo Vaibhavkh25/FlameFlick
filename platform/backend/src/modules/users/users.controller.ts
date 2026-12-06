@@ -1,7 +1,9 @@
 // FlameFlick — Users & wallet endpoints
 import { Body, Controller, Get, HttpCode, Patch, Post, UseGuards } from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { IsNumber, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
 import { AuthUser, CurrentUser, JwtAuthGuard, Roles, RolesGuard } from '../../common/auth';
+import { LIMITS } from '../../common/rate-limit';
 import { UsersService } from './users.service';
 import { MAX_TOP_UP, WalletService } from './wallet.service';
 
@@ -55,6 +57,8 @@ export class UsersController {
     }
 
     @Post('me/password')
+    @UseGuards(ThrottlerGuard)
+    @Throttle(LIMITS.passwordChange)
     @HttpCode(200)
     changePassword(@CurrentUser() user: AuthUser, @Body() body: ChangePasswordDto) {
         return this.usersService.changePassword(user.id, body.currentPassword, body.newPassword);

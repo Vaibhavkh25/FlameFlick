@@ -578,10 +578,12 @@ Manual checks:
 
 ## 25. Deployment
 
+**Step-by-step guide for free hosting (Neon + Render + Vercel): [docs/deployment.md](docs/deployment.md).** It uses `render.yaml` for the API and `platform/scripts/setup_production_db.ps1`, which prepares a separate production database and gives the seeded accounts a new random password instead of the public demo one.
+
 FlameFlick has three deployable parts plus a database. Each needs its own environment variables.
 
 1. **Database.** Use any managed PostgreSQL (Neon, Railway, Render, AWS RDS, Azure, Cloud SQL, …). Run `npx prisma migrate deploy` against it from CI or a one-off job. Don't run the seed in production unless you want the sample data.
-2. **API.** Run it as a long-lived Node process or container. The provided `platform/infra/Dockerfile.backend` builds it and applies migrations on start. It suits Render, Railway, Fly.io, AWS ECS/App Runner, Azure Container Apps or a VM. The settlement cron needs a persistent process, so serverless functions are not a good fit. Set `DATABASE_URL`, a strong `JWT_SECRET`, `NODE_ENV=production`, `CORS_ORIGINS=https://<your-kiosk-domain>` and, optionally, Razorpay keys.
+2. **API.** Run it as a long-lived Node process or container. The provided `platform/infra/Dockerfile.backend` builds it and applies migrations on start. It suits Render, Railway, Fly.io, AWS ECS/App Runner, Azure Container Apps or a VM. The settlement cron needs a persistent process, so serverless functions are not a good fit. Set `DATABASE_URL`, a strong `JWT_SECRET`, `NODE_ENV=production`, `CORS_ORIGINS=https://<your-kiosk-domain>`, `TRUST_PROXY` (the number of proxies in front of it, `1` on Render) and, optionally, Razorpay keys.
 3. **Kiosk frontend.** Deploy `platform/frontend` to Vercel (set *Root Directory* to `platform/frontend`) or build `Dockerfile.frontend`. Set `NEXT_PUBLIC_API_URL=https://<your-api-domain>` **before building**, because the value is compiled in.
 4. **Gesture server.** It **cannot run on Vercel or any serverless platform**: it needs the kiosk's camera. Install it on each kiosk PC and start it at login (Task Scheduler on Windows, a systemd user service on Linux, a LaunchAgent on macOS). Keep it bound to `127.0.0.1`.
 
@@ -589,7 +591,8 @@ Notes for production:
 - The webcam is read by the Python server, not the browser, so the page needs no camera permission.
 - A kiosk page served over HTTPS connects to `ws://127.0.0.1:8765` and loads `http://127.0.0.1:8766`. Chromium-based browsers treat `127.0.0.1` as a trustworthy origin and allow this; other browsers may block it as mixed content, so test with the browser you will actually deploy.
 - Use real HTTPS for the API and frontend, rotate `JWT_SECRET` if it ever leaks, and use Razorpay live keys only after testing with test keys.
-- GitHub Actions (`.github/workflows/ci.yml`) runs type checks, tests and builds. Add your host's deploy step once you have picked one.
+- GitHub Actions (`.github/workflows/ci.yml`) runs type checks, tests and builds. Render and Vercel redeploy on every push to `main`.
+- Sign-in, sign-up and password changes are rate limited (`@nestjs/throttler`): 10 attempts per account and 60 per address every 5 minutes for sign-in, 5 per email and 30 per address every 10 minutes for sign-up, 5 password changes per account every 15 minutes. The counters live in memory, so several API instances need a shared store such as Redis.
 
 This repository includes deployment configuration only; it has not been deployed anywhere by this project.
 
@@ -603,6 +606,7 @@ This repository includes deployment configuration only; it has not been deployed
 - **Shared-kiosk sessions.** A signed-in session stays until **Sign out**. There is no automatic idle sign-out yet.
 - **Mobile app is a prototype.** `platform/mobile` has the screens and an API client matching the real endpoints, but the screens still use sample data and were not built or tested here (no Flutter SDK was available).
 - **No email verification or password reset.** Anyone can create a customer or vendor account with any email address. Vendor outlets need admin approval before customers see them, but the email itself is never confirmed.
+- **Rate limits are per instance.** They are kept in memory, reset when the API restarts and are not shared between instances.
 - **Images are links.** Vendors add dish and cover images by URL; there is no upload or image hosting.
 - **Nutrition values are approximate** sample data, not medical advice.
 - **Images** in the sample catalogue load from Unsplash. Host your own images for offline kiosks.

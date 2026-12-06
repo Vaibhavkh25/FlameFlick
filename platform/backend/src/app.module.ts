@@ -1,6 +1,8 @@
 // FlameFlick — root application module
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { throttlerOptions } from './common/rate-limit';
 import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
@@ -17,6 +19,7 @@ import { CronModule } from './cron/cron.module';
 @Module({
     imports: [
         ScheduleModule.forRoot(),
+        ThrottlerModule.forRoot(throttlerOptions()),
         PrismaModule,
         AuthModule,
         UsersModule,

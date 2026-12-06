@@ -327,6 +327,15 @@ Folder: `platform/backend/`.
   - Compares them at login and when changing a password.
 - **Why the JS version?** It needs no native compilation, so `npm install` works on every OS and in slim Docker images.
 
+### @nestjs/throttler
+
+- **What:** Rate limiting for NestJS routes: it counts requests and answers `429 Too Many Requests` once a limit is reached.
+- **Role here:** Protects sign-in, both sign-up routes and password change (`src/common/rate-limit.ts`). Two counters run side by side:
+  - **per account** (the email being signed in to, or the signed-in user), so one account's password can't be guessed quickly from anywhere;
+  - **per network address**, kept generous because a kiosk sends every customer's sign-up from the same address.
+- **Why it matters:** Without it, a script could try thousands of passwords a minute. With it, each account gets 10 sign-in attempts per 5 minutes.
+- **Behind a proxy:** On Render the API sees the proxy's address, so `TRUST_PROXY=1` tells Express to read the visitor's address from `X-Forwarded-For`.
+
 ### @nestjs/schedule
 
 - **What:** Cron-style scheduled jobs inside NestJS.
@@ -431,6 +440,8 @@ erDiagram
 | **`tsc --noEmit`** | Type-checks both TypeScript projects without building them |
 | **Docker** | `Dockerfile.backend` and `Dockerfile.frontend` package the API and the kiosk as images |
 | **Docker Compose** | `docker-compose.yml` starts PostgreSQL 16, the API and the kiosk together |
+| **Render** (`render.yaml`) | Free hosting for the API container, built from `Dockerfile.backend`; redeploys on every push |
+| **Vercel** | Free hosting for the kiosk website (`platform/frontend`); redeploys on every push |
 | **GitHub Actions** | `.github/workflows/ci.yml` runs on every push: type checks, all test suites, migrations and seed against a real PostgreSQL, the production build, a catalogue-sync check, and both Docker builds |
 | **npm** and **pip + venv** | Package managers for the JavaScript and Python parts; the venv keeps Python packages separate from the system |
 
@@ -445,7 +456,8 @@ What the tests cover:
   - vendor sign-up creating a pending outlet;
   - duplicate email handling;
   - outlet-code retry;
-  - password change.
+  - password change;
+  - rate limiting (the 11th sign-in attempt for one account is refused).
 - **Kiosk:**
   - bill display and item cards;
   - nutrition chart and cart logic;
@@ -578,8 +590,10 @@ Vendor sign-up ──▶ VENDOR account + outlet (PENDING, closed)
 | The browser changes a price | The API ignores client totals and recalculates from the database | `orders.service.ts`, `utils/pricing.ts` |
 | Stolen password database | bcrypt hashes; passwords are never returned by any route | `auth.service.ts`, `users.service.ts` |
 | Password change by someone at an unattended kiosk | Requires the current password | `users.service.ts` |
+| Guessing passwords by trying many | Rate limits per account and per address on sign-in, sign-up and password change | `common/rate-limit.ts` |
 | Guessing which emails have accounts | Login gives the same error for an unknown email and a wrong password | `auth.service.ts` |
 | Forged tokens | JWT signature check; strong secret enforced in production | `common/auth.ts` |
+| Public demo password on the live site | Production is seeded with a new random password, on a database separate from development | `scripts/setup_production_db.ps1` |
 | Spending the same credits twice | Conditional `UPDATE` inside a transaction | `wallet.service.ts` |
 | Fake payment confirmation | HMAC-SHA256 signature check with constant-time comparison | `razorpay.client.ts` |
 | Guessing pickup codes | `crypto.randomInt` codes, constant-time comparison | `orders.service.ts`, `pickup.service.ts` |

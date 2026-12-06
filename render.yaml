@@ -1,0 +1,38 @@
+# Render Blueprint for the FlameFlick API (https://render.com/docs/blueprint-spec).
+# In Render: New -> Blueprint -> pick this repository. Render asks for the values marked
+# "sync: false" (DATABASE_URL, CORS_ORIGINS) and generates JWT_SECRET itself.
+# See docs/deployment.md for the whole procedure, including the kiosk on Vercel.
+services:
+  - type: web
+    name: flameflick-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./platform/infra/Dockerfile.backend
+    dockerContext: ./platform/backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL          # production database, from setup_production_db.ps1 (clipboard)
+        sync: false
+      - key: CORS_ORIGINS          # the kiosk's address, e.g. https://flameflick.vercel.app
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY           # Render puts one proxy in front of the app
+        value: "1"
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: PLATFORM_FEE          # keep in step with the kiosk's NEXT_PUBLIC_PLATFORM_FEE
+        value: "2"
+      - key: TAX_PERCENT           # keep in step with the kiosk's NEXT_PUBLIC_TAX_PERCENT
+        value: "5"
+      - key: PAYMENT_CURRENCY
+        value: INR
+      - key: DEMO_SIGNUP_CREDITS
+        value: "500"
+      - key: SETTLEMENT_CRON
+        value: "on"
+      # Razorpay (optional): add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET later under Environment.

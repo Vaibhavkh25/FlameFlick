@@ -35,58 +35,14 @@ function Write-Utf8([string]$path, [string]$text) {
     [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding($false)))
 }
 
-# Turns whatever was pasted (a bare URL, a quoted URL, or a whole "psql '...'" command) into a
-# connection string Prisma can use for migrations. Returns $null if no URL is found.
-function ConvertTo-PrismaUrl([string]$raw) {
-    $m = [regex]::Match($raw, 'postgres(ql)?://[^\s''"]+')
-    if (-not $m.Success) { return $null }
-    $url = $m.Value
-    $parts = $url.Split('?', 2)
-    $base = $parts[0]
-    $query = [ordered]@{}
-    if ($parts.Count -gt 1) {
-        foreach ($pair in $parts[1].Split('&')) {
-            if (-not $pair) { continue }
-            $kv = $pair.Split('=', 2)
-            $query[$kv[0]] = if ($kv.Count -gt 1) { $kv[1] } else { '' }
-        }
-    }
-    $hostPart = ($base -replace '^postgres(ql)?://[^@]*@', '').Split('/')[0]
-    $isLocal = $hostPart -match '^(localhost|127\.0\.0\.1|\[::1\])(:|$)'
-
-    # Neon: the pooled address (...-pooler.region.aws.neon.tech) cannot run migrations; the same
-    # address without "-pooler" is the direct connection to the same database.
-    if ($hostPart -match '-pooler\.[^/]*neon\.tech') {
-        $base = $base.Replace($hostPart, ($hostPart -replace '-pooler\.', '.'))
-        Write-Host 'Using the direct Neon address instead of the pooled one (needed for migrations).'
-    }
-    # Supabase: port 6543 is the transaction pooler, which migrations do not support; 5432 on the
-    # same pooler host is session mode, which does.
-    if ($hostPart -match 'pooler\.supabase\.com:6543$') {
-        $base = $base.Replace($hostPart, ($hostPart -replace ':6543$', ':5432'))
-        $query.Remove('pgbouncer')
-        Write-Host 'Using the Supabase session pooler (port 5432) instead of the transaction pooler (6543).'
-    }
-    # Prisma does not understand channel_binding (Neon adds it); TLS is still required below.
-    $query.Remove('channel_binding')
-    if (-not $isLocal -and -not $query.Contains('sslmode')) { $query['sslmode'] = 'require' }
-    # Free hosted databases sleep when idle and take a few seconds to wake up.
-    if (-not $query.Contains('connect_timeout')) { $query['connect_timeout'] = '30' }
-    if (-not $query.Contains('schema')) { $query['schema'] = 'public' }
-
-    $q = ($query.Keys | ForEach-Object { "$_=$($query[$_])" }) -join '&'
-    return "$base`?$q"
-}
+. (Join-Path $PSScriptRoot 'lib\db-common.ps1')
 
 # 1. Get the connection string without echoing it or putting it in the command history.
 $raw = $env:FLAMEFLICK_DATABASE_URL
 if (-not $raw) {
     Write-Host 'Paste the connection string from your database provider and press Enter.'
     Write-Host 'It starts with postgresql:// (it will not be shown while you paste).'
-    $secure = Read-Host 'Connection string' -AsSecureString
-    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-    try { $raw = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) }
-    finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+    $raw = Read-Secret 'Connection string'
 }
 
 Write-Step 'Checking the connection string'
@@ -99,7 +55,7 @@ if ($databaseUrl -notmatch '^postgres(ql)?://[^:/@]+:[^@]+@') {
     Write-Host 'The connection string has no password in it. Copy it again with the password shown, then run the script again. Nothing was changed.' -ForegroundColor Yellow
     exit 1
 }
-$shownHost = (($databaseUrl -replace '^postgres(ql)?://[^@]*@', '').Split('?')[0])
+$shownHost = Get-DbLabel $databaseUrl
 Write-Host "Database: $shownHost"
 
 # 2. Write the configuration files, keeping the old .env so it can be restored on failure.
@@ -144,18 +100,7 @@ try {
     'SELECT 1;' | npx prisma db execute --stdin --schema prisma/schema.prisma | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "`nCould not connect to the database." -ForegroundColor Yellow
-        $dbHost = $shownHost.Split('/')[0] -replace ':\d+$', ''
-        $localDns = $true
-        try { Resolve-DnsName $dbHost -Type A -DnsOnly -ErrorAction Stop | Out-Null } catch { $localDns = $false }
-        $publicDns = $true
-        try { Resolve-DnsName $dbHost -Type A -DnsOnly -Server 1.1.1.1 -ErrorAction Stop | Out-Null } catch { $publicDns = $false }
-        if (-not $localDns -and $publicDns) {
-            Write-Host "This PC's DNS server (usually your router, phone hotspot or internet provider) refuses to look up"
-            Write-Host "'$dbHost', but public DNS finds it. Switch this PC to a public DNS"
-            Write-Host '(1.1.1.1 / 8.8.8.8; see "Cannot reach the database" in docs/setup-guide.md) and run the script again.'
-        } else {
-            Write-Host 'Check that the connection string was copied completely (including the password) and that this PC is online.'
-        }
+        Show-ConnectHelp $shownHost
         Restore-Env
         exit 1
     }
