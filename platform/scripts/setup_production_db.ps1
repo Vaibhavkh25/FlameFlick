@@ -1,4 +1,4 @@
-# FlameFlick - prepare the PRODUCTION database (for example a "production" branch in Neon).
+# FlameFlick - prepare the PRODUCTION database (for example a separate "live" branch in Neon).
 #
 # What it does:
 #   1. Asks for the production connection string (hidden). It is not written to any file.
@@ -41,7 +41,7 @@ function New-Password([int]$length) {
 $raw = $env:FLAMEFLICK_PRODUCTION_DATABASE_URL
 if (-not $raw) {
     Write-Host 'Paste the connection string of the PRODUCTION database and press Enter.'
-    Write-Host 'In Neon: open the "production" branch, click Connect, show the password, copy.'
+    Write-Host 'In Neon: open the "live" branch, click Connect, show the password, copy.'
     $raw = Read-Secret 'Production connection string'
 }
 
@@ -115,6 +115,16 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'prisma db seed failed.' }
     } else {
         Write-Host "`nThe production database already has $users account(s); its data was kept."
+        # A branch copied from development still has accounts with the public demo password.
+        $demo = node -e "const{PrismaClient}=require('@prisma/client');const b=require('bcryptjs');const p=new PrismaClient();p.user.findMany({select:{email:true,passwordHash:true}}).then(async us=>{for(const u of us){if(await b.compare('flameflick-demo',u.passwordHash))console.log(u.email)}return p.`$disconnect()}).catch(e=>{console.error(e.message);process.exit(1)})"
+        if ($LASTEXITCODE -ne 0) { throw 'Could not check the accounts for the demo password.' }
+        $demo = @($demo | Where-Object { $_ })
+        if ($demo.Count -gt 0) {
+            Write-Host "`nWARNING: these accounts still use the PUBLIC demo password 'flameflick-demo':" -ForegroundColor Red
+            $demo | ForEach-Object { Write-Host "    $_" -ForegroundColor Red }
+            Write-Host 'Anyone who reads the repository could sign in as them. Run this script again with -Reseed' -ForegroundColor Red
+            Write-Host '(wipes this database and sets a new random password), or change each password before going live.' -ForegroundColor Red
+        }
     }
 }
 finally {

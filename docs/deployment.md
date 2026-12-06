@@ -4,7 +4,7 @@ This puts FlameFlick on the internet with free plans:
 
 | Part | Host | Address you get |
 | --- | --- | --- |
-| Database | Neon, a separate **production** branch | (private connection string) |
+| Database | Neon, a separate branch named **live** | (private connection string) |
 | API | Render, from `render.yaml` | `https://flameflick-api.onrender.com` (or similar) |
 | Kiosk website | Vercel | `https://flameflick.vercel.app` (or similar) |
 | Gesture server | Stays on each kiosk PC | `ws://127.0.0.1:8765` |
@@ -22,15 +22,18 @@ For a pilot that has to be fast all day, move the API to a paid instance.
 
 Development and production must not share a database: the development seed wipes everything.
 
-1. In the Neon console, open your project → **Branches** → **Create branch**. Name it `production`, with `main` as the parent.
-2. Open the new branch, click **Connect**, show the password and copy the connection string.
-3. From the FlameFlick folder, run:
+1. In the Neon console, open your project → **Branches** → **Create branch**:
+   - **Name:** `live`. Newer Neon projects already call their default branch `production` (or `main`), and that's the one development uses.
+   - **Auto-delete:** **Never**. Any other choice deletes the live database.
+   - **Parent branch:** the default branch, with **Branch data and schema**.
+2. Open the new `live` branch, click **Connect**, check that the branch selector says `live`, show the password and copy the connection string.
+3. From the FlameFlick folder, run the script **with `-Reseed`**, because the new branch is a copy of development, demo accounts included:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File platform\scripts\setup_production_db.ps1
+   powershell -ExecutionPolicy Bypass -File platform\scripts\setup_production_db.ps1 -Reseed
    ```
 
-   Paste the connection string when asked.
+   Paste the connection string when asked, then type `WIPE` to confirm.
 
 The script:
 
@@ -39,7 +42,7 @@ The script:
 - loads the sample vendors and menu. The admin, vendor and customer accounts get **one new random password**, which is shown once. Save it in a password manager;
 - leaves the production connection string **on your clipboard** for the next step. It doesn't write it to any file.
 
-The branch starts as a copy of `main`, including the demo accounts with the public password. The seed wipes and replaces them, so the public password no longer works on production.
+`-Reseed` wipes the copied development data, including the demo accounts with the public password, and loads fresh sample data with the new password. If you run the script without `-Reseed` on a database that has accounts, it keeps the data and warns in red about any account still using `flameflick-demo`.
 
 ## 2. API on Render
 

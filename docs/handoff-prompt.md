@@ -110,7 +110,7 @@ Do one item at a time. For each: make the change, add tests, run all checks, upd
    - Test in other lighting conditions and with other webcams.
    - Document the tuning options (`--pointer-region`, `--click-frames`, `--hysteresis`).
 10. **Flutter app.** Wire the screens to the API (`lib/services/api_service.dart` already matches the endpoints), build it, and test sign-in, ordering and order status.
-11. **Deployment.** Prepared but not done: follow `docs/deployment.md` (Neon production branch, Render from `render.yaml`, Vercel).
+11. **Deployment.** Prepared but not done: follow `docs/deployment.md` (Neon `live` branch, Render from `render.yaml`, Vercel).
     - Render generates `JWT_SECRET`; set `CORS_ORIGINS` to the Vercel address.
     - `setup_production_db.ps1` gives the seeded accounts a new random password; never seed production with the default.
     - Run through the go-live checklist in `docs/setup-guide.md`.
