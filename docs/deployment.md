@@ -98,7 +98,15 @@ Each kiosk runs the gesture server locally, as in [setup-guide.md, section C](se
 
 ## Updating
 
-Every push to `main` redeploys both automatically: Render rebuilds the API, and Vercel rebuilds the kiosk. New migrations run when the API container starts. Run CI before pushing; it already checks migrations against a fresh database.
+Every push to `main` redeploys both automatically:
+
+- **Kiosk:** Vercel rebuilds it when the GitHub account that owns the repository imported it.
+- **API:** the last CI job, *Deploy API to Render*, calls Render's deploy hook once every check has passed, so a broken commit is never deployed. To set it up once:
+  1. On Render, open `flameflick-api` → **Settings** → **Deploy Hook** and copy the URL.
+  2. On GitHub, signed in as the repository owner, open the repository → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
+  3. Name it `RENDER_DEPLOY_HOOK_URL` and paste the URL as the value.
+
+  Treat the hook URL like a password: anyone who has it can start deploys. Until the secret exists, the job skips itself. New migrations run when the API container starts. Run CI before pushing; it already checks migrations against a fresh database.
 
 ## Known limits of this setup
 
