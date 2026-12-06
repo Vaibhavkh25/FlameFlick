@@ -94,7 +94,7 @@ Then change the three seeded accounts' passwords (Profile → Change password), 
 
 ## Kiosk PCs
 
-Each kiosk runs the gesture server locally, as in [setup-guide.md, section C](setup-guide.md#c-setting-up-a-kiosk-at-your-venue). Open the Vercel address full-screen in Chrome. Recent versions of Chrome ask once whether the site may connect to devices on the local network; allow it, or gestures won't connect. This step hasn't been tested on a deployed site yet.
+Each kiosk runs the gesture server locally, as in [setup-guide.md, section C](setup-guide.md#c-setting-up-a-kiosk-at-your-venue). Open the Vercel address full-screen in Chrome. Recent versions of Chrome ask once whether the site may connect to devices on the local network; allow it, or gestures won't connect. This was tried on one Windows laptop in Chrome against the deployed site, and gestures worked.
 
 ## Updating
 
